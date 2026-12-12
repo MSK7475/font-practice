@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>서체 연습 · Font Practice</title>
+<meta name="description" content="한글 서체를 투명 가이드 위에 따라 쓰고, 균형·일치도 점수로 확인하는 연습 화면">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700&family=Nanum+Gothic+Coding&family=Black+Han+Sans&family=Do+Hyeon&family=Nanum+Pen+Script&family=Gaegu:wght@300;400;700&family=Gowun+Dodum&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="appbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">가</div>
+      <div class="brand-text">
+        <h1>서체 연습</h1>
+        <p>따라 쓰고 · 겹쳐 보고 · 점수로 확인</p>
+      </div>
+    </div>
+    <button class="icon-btn" id="helpBtn" type="button" aria-label="사용법 보기" title="사용법">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M9.4 9.2a2.7 2.7 0 1 1 3.6 2.5c-.7.3-1 .9-1 1.6v.4"/><circle cx="12" cy="17" r=".9" fill="currentColor" stroke="none"/></svg>
+    </button>
+  </header>
+
+  <div class="layout">
+    <div class="col-main">
+
+      <section class="card setup" aria-label="연습 설정">
+        <div class="segmented" id="modeSeg" role="tablist" aria-label="연습 모드">
+          <button type="button" role="tab" data-mode="jamo" aria-selected="true">자모</button>
+          <button type="button" role="tab" data-mode="word" aria-selected="false">단어</button>
+          <button type="button" role="tab" data-mode="sentence" aria-selected="false">문장</button>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <span class="field-label">연습 서체</span>
+            <span class="field-hint" id="fontHint">글자를 고르면 가이드가 그 서체로 바뀝니다</span>
+          </div>
+          <div class="chips" id="fontChips" role="radiogroup" aria-label="서체 선택"></div>
+        </div>
+      </section>
+
+      <section class="card practice" aria-label="연습 화면">
+        <div class="practice-head">
+          <div class="item">
+            <span class="item-index" id="itemIndex">1 / 24</span>
+            <h2 id="itemText" aria-live="polite">ㄱ</h2>
+          </div>
+          <div class="nav-btns">
+            <button type="button" class="round" id="prevBtn" aria-label="이전 글자" title="이전 (←)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
+            </button>
+            <button type="button" class="round" id="nextBtn" aria-label="다음 글자" title="다음 (→)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="paper-wrap" id="paperWrap">
+          <canvas id="guideCanvas" aria-label="따라쓰기 가이드"></canvas>
+          <canvas id="inkCanvas" aria-label="따라 쓰는 캔버스"></canvas>
+          <div class="legend" id="legend" hidden>
+            <span class="dot dot-guide" aria-hidden="true"></span>가이드
+            <span class="dot dot-ink" aria-hidden="true"></span>내 글씨
+          </div>
+        </div>
+        <p class="paper-tip" id="paperEmpty">가이드 위를 손가락·마우스·애플펜슬로 따라 써 보세요</p>
+
+        <div class="toolbar">
+          <div class="segmented small" id="gridSeg" role="group" aria-label="가이드라인">
+            <button type="button" data-grid="grid">격자</button>
+            <button type="button" data-grid="manuscript">원고지</button>
+            <button type="button" data-grid="quad">4분할</button>
+            <button type="button" data-grid="none">없음</button>
+          </div>
+          <div class="tools">
+            <button type="button" class="tool active" id="penBtn" aria-pressed="true" title="펜">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.3L15.6 5.1a2 2 0 0 1 2.8 0l.5.5a2 2 0 0 1 0 2.8L8.3 19 4 20z"/><path d="M14.2 6.6l3.2 3.2"/></svg>
+            </button>
+            <button type="button" class="tool" id="eraserBtn" aria-pressed="false" title="지우개">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 19H19"/><path d="M5.4 15.2 12.8 7.8a1.9 1.9 0 0 1 2.7 0l2.9 2.9a1.9 1.9 0 0 1 0 2.7l-4.9 4.9a1.9 1.9 0 0 1-2.7 0l-5.4-5.4a1.9 1.9 0 0 1 0-2.7z"/><path d="M9.5 10.5 15 16"/></svg>
+            </button>
+            <button type="button" class="tool" id="undoBtn" title="실행 취소 (⌘/Ctrl+Z)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 8.5H15a4.5 4.5 0 0 1 0 9h-4"/><path d="M8.5 4.5 4.7 8.5l3.8 4"/></svg>
+            </button>
+            <button type="button" class="tool" id="clearBtn" title="전체 지우기">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5h15"/><path d="M9.5 6.5V4.8c0-.7.6-1.3 1.3-1.3h2.4c.7 0 1.3.6 1.3 1.3v1.7"/><path d="M6.3 6.5 7.4 19a1.8 1.8 0 0 0 1.8 1.6h5.6a1.8 1.8 0 0 0 1.8-1.6l1.1-12.5"/></svg>
+            </button>
+            <button type="button" class="tool tool-text" id="hintBtn" aria-pressed="false" title="획순 힌트">획순</button>
+          </div>
+        </div>
+
+        <div class="sliders">
+          <label class="slider">
+            <span>선 굵기</span>
+            <input type="range" id="widthRange" min="2" max="26" step="1" value="9">
+            <output id="widthOut">9</output>
+          </label>
+          <label class="slider">
+            <span>펜 진하기</span>
+            <input type="range" id="inkAlphaRange" min="25" max="100" step="5" value="100">
+            <output id="inkAlphaOut">100%</output>
+          </label>
+          <label class="slider">
+            <span>가이드</span>
+            <input type="range" id="guideAlphaRange" min="0" max="70" step="2" value="24">
+            <output id="guideAlphaOut">24%</output>
+          </label>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="primary" id="gradeBtn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg>
+            채점하기
+          </button>
+          <button type="button" class="ghost" id="againBtn" hidden>다시 쓰기</button>
+        </div>
+
+        <div class="stroke-panel" id="strokePanel" hidden>
+          <div class="stroke-head">
+            <span class="field-label">획순 힌트</span>
+            <span class="field-hint" id="strokeHintText"></span>
+          </div>
+          <div class="stroke-strip" id="strokeStrip"></div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="col-side">
+      <section class="card result" id="resultCard" hidden aria-live="polite">
+        <div class="score-row">
+          <div class="ring" id="scoreRing" style="--p:0">
+            <div class="ring-inner">
+              <strong id="scoreNum">0</strong>
+              <span>점</span>
+            </div>
+          </div>
+          <div class="verdict">
+            <h3 id="verdictTitle">채점 결과</h3>
+            <p id="verdictText"></p>
+            <span class="best" id="itemBest" hidden></span>
+          </div>
+        </div>
+        <div class="metrics">
+          <div class="metric">
+            <span>완성도</span>
+            <div class="bar"><i id="barRecall"></i></div>
+            <b id="valRecall">0</b>
+          </div>
+          <div class="metric">
+            <span>일치도</span>
+            <div class="bar"><i id="barPrecision"></i></div>
+            <b id="valPrecision">0</b>
+          </div>
+          <div class="metric">
+            <span>균형</span>
+            <div class="bar"><i id="barCenter"></i></div>
+            <b id="valCenter">0</b>
+          </div>
+        </div>
+      </section>
+
+      <section class="card stats" aria-label="연습 통계">
+        <div class="stat"><b id="statAttempts">0</b><span>시도</span></div>
+        <div class="stat"><b id="statAvg">–</b><span>평균</span></div>
+        <div class="stat"><b id="statBest">–</b><span>최고</span></div>
+        <div class="stat"><b id="statToday">0</b><span>오늘</span></div>
+      </section>
+
+      <section class="card history" aria-label="최근 기록">
+        <div class="history-head">
+          <h3>최근 기록</h3>
+          <button type="button" class="ghost tiny" id="resetBtn">기록 지우기</button>
+        </div>
+        <ul id="historyList" class="history-list"></ul>
+        <p class="empty-note" id="historyEmpty">아직 기록이 없어요. 첫 글자를 채점해 보세요.</p>
+      </section>
+
+      <p class="storage-note">기록은 이 브라우저(localStorage)에만 저장됩니다.</p>
+    </aside>
+  </div>
+
+  <footer class="foot">
+    <span>Font Practice v0.1</span>
+    <span>·</span>
+    <span>D2 Coding · 나눔 · 프리텐다드 · 손글씨 비교</span>
+  </footer>
+</div>
+
+<dialog id="helpDialog" class="help-dialog">
+  <form method="dialog">
+    <h2>이렇게 써요</h2>
+    <ol>
+      <li><b>서체 고르기</b> — D2 Coding(각진 코딩체), 나눔고딕, 프리텐다드, 손글씨체 중에서 연습할 모양을 고릅니다.</li>
+      <li><b>따라 쓰기</b> — 투명 가이드 글자 위를 마우스·손가락·Apple Pencil로 따라 긋습니다. 애플펜슬은 필압에 따라 선 굵기가 살짝 변합니다.</li>
+      <li><b>획순 힌트</b> — 자모 모드에서 켜면 획마다 번호와 방향이 표시되고, 아래에 한 획씩 나타나는 미리보기가 나옵니다.</li>
+      <li><b>채점하기</b> — 가이드 대비 얼마나 채웠는지(완성도), 선이 가이드 안에 있는지(일치도), 무게중심이 맞는지(균형)를 계산해 0~100점으로 알려 줍니다.</li>
+      <li><b>겹쳐 보기</b> — 채점 뒤에는 가이드가 청록색으로 바뀌어 내 획과 겹쳐 보입니다.</li>
+    </ol>
+    <p class="help-note">점수는 연습용 참고값이에요. 손글씨체처럼 모양이 다른 서체는 같은 획이라도 점수가 낮게 나올 수 있어요.</p>
+    <button class="primary" value="close">알겠어요</button>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
