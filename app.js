@@ -1266,6 +1266,15 @@ function bindEvents() {
       }, 2200);
       return;
     }
+    if (state.fontOk[currentFont().id] === false) {
+      el.paperEmpty.hidden = false;
+      el.paperEmpty.textContent = `${currentFont().name} 서체 로드 실패 — 대체 서체 상태에서는 채점·기록할 수 없어요`;
+      setTimeout(() => {
+        if (!state.strokes.length) el.paperEmpty.textContent = '가이드 위를 손가락·마우스·애플펜슬로 따라 써 보세요';
+        else el.paperEmpty.hidden = true;
+      }, 2500);
+      return;
+    }
     const result = analyze();
     showResult(result);
     if (!result.empty) saveRecord(result);
